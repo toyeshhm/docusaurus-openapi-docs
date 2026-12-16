@@ -209,23 +209,26 @@ describe("buildPostmanRequest", () => {
       }
     );
 
-    it("expands a JSON object into key=value pairs when explode is true", () => {
-      expect(
-        query({
-          queryParams: [
-            {
-              name: "filter",
-              in: "query",
-              explode: true,
-              value: '{"color":"red","size":"L"}',
-            },
-          ],
-        })
-      ).toEqual([
-        ["color", "red"],
-        ["size", "L"],
-      ]);
-    });
+    it.each([true, undefined])(
+      "expands a JSON object into key=value pairs when explode is %s",
+      (explode) => {
+        expect(
+          query({
+            queryParams: [
+              {
+                name: "filter",
+                in: "query",
+                explode,
+                value: '{"color":"red","size":"L"}',
+              },
+            ],
+          })
+        ).toEqual([
+          ["color", "red"],
+          ["size", "L"],
+        ]);
+      }
+    );
 
     it("serializes a deepObject as name[key]=value pairs", () => {
       expect(
@@ -254,6 +257,22 @@ describe("buildPostmanRequest", () => {
         ],
       ],
       ["form", false, [["tags", "a,b"]]],
+      [
+        "form",
+        undefined,
+        [
+          ["tags", "a"],
+          ["tags", "b"],
+        ],
+      ],
+      [
+        undefined,
+        undefined,
+        [
+          ["tags", "a"],
+          ["tags", "b"],
+        ],
+      ],
     ])(
       "serializes an array with style %s and explode %s",
       (style, explode, expected) => {

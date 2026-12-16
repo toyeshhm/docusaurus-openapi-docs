@@ -41,6 +41,10 @@ function setQueryParams(postman: sdk.Request, queryParams: NormalizedParam[]) {
         return undefined;
       }
 
+      // OpenAPI: query params default to style form, which defaults to explode true
+      const explode =
+        param.explode ?? (param.style === undefined || param.style === "form");
+
       // Handle array values
       if (Array.isArray(param.value)) {
         if (param.style === "spaceDelimited") {
@@ -53,7 +57,7 @@ function setQueryParams(postman: sdk.Request, queryParams: NormalizedParam[]) {
             key: param.name,
             value: param.value.join("|"),
           });
-        } else if (param.explode) {
+        } else if (explode) {
           return param.value.map(
             (val) =>
               new sdk.QueryParam({
@@ -81,7 +85,7 @@ function setQueryParams(postman: sdk.Request, queryParams: NormalizedParam[]) {
               })
           );
         }
-      } else if (param.explode) {
+      } else if (explode) {
         const jsonResult = tryDecodeJsonParam(param.value);
         if (jsonResult && typeof jsonResult === "object") {
           return Object.entries(jsonResult).map(
